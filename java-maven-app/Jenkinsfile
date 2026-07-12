@@ -10,7 +10,7 @@ def gv
 pipeline {   
     agent any
     tools {
-        maven 'maven-3.9'
+        maven 'Maven'
     }
     environment {
         APP_DIR = 'java-maven-app'
