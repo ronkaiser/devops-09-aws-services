@@ -5,8 +5,6 @@ library identifier: 'jenkins-shared-library@main', retriever: modernSCM(
     remote: 'https://github.com/ronkaiser/jenkins-shared-library.git', 
     credentialsId: 'github-credentials'])
 
-def gv
-
 pipeline {   
     agent any
     tools {
@@ -14,32 +12,26 @@ pipeline {
     }
     environment {
         APP_DIR = 'java-maven-app'
+        IMAGE_NAME = 'ronkaiser86/demo-app:java-maven-1.0'
     }
     stages {
-        stage("init") {
-            steps {
-                script {
-                    gv = load "./java-maven-app/script.groovy"
-                }
-            }
-        }
-        stage("build jar") {
+        stage("build app") {
             steps {
                 dir(env.APP_DIR) {
-                    script {
-                        buildJar()
-                    }
+                    echo 'building application jar...'
+                    buildJar()
                 }
             }
         }
 
-        stage("build and push image") {
+        stage('build image') {
             steps {
                 dir(env.APP_DIR) {
                     script {
-                        buildImage 'ronkaiser86/demo-app:jma-3.0'
+                        echo 'building the docker image...'
+                        buildImage(env.IMAGE_NAME)
                         dockerLogin()
-                        dockerPush 'ronkaiser86/demo-app:jma-3.0'
+                        dockerPush(env.IMAGE_NAME)
                     }
                 }
             }
@@ -48,7 +40,11 @@ pipeline {
         stage("deploy") {
             steps {
                 script {
-                    gv.deployApp()
+                    echo 'deploying docker image to EC2...'
+                    def dockerCmd = "docker run -p 8080:8080 -d ${IMAGE_NAME}"
+                    sshagent(['ec2-server-key']) {
+                        sh "ssh -o StrictHostKeyChecking=no ec2-user@18.195.253.19 '${dockerCmd}'"
+                    }
                 }
             }
         }               
