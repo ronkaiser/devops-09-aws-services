@@ -12,9 +12,23 @@ pipeline {
     }
     environment {
         APP_DIR = 'java-maven-app'
-        IMAGE_NAME = 'ronkaiser86/demo-app:java-maven-2.0'
     }
     stages {
+        stage('increment version') {
+            steps {
+                dir(env.APP_DIR) {
+                    script {
+                        echo 'incrementing app version...'
+                        sh 'mvn build-helper:parse-version versions:set \
+                            -DnewVersion=\\\${parsedVersion.majorVersion}.\\\${parsedVersion.minorVersion}.\\\${parsedVersion.nextIncrementalVersion} \
+                            versions:commit'
+                        def matcher = readFile('pom.xml') =~ '<version>(.+)</version>'
+                        def version = matcher[0][1]
+                        env.IMAGE_NAME = "$version-$BUILD_NUMBER"
+                    }
+                }
+            }
+        }
         stage("build app") {
             steps {
                 dir(env.APP_DIR) {
@@ -44,11 +58,12 @@ pipeline {
                         echo 'deploying docker image to EC2...'
 
                         def shellCmd = "bash ./server-cmds.sh ${IMAGE_NAME}"
+                        def ec2Instance = "ec2-user@18.195.253.19"
 
                         sshagent(['ec2-server-key']) {
-                            sh "scp server-cmds.sh ec2-user@18.195.253.19:/home/ec2-user"
-                            sh "scp docker-compose.yaml ec2-user@18.195.253.19:/home/ec2-user"
-                            sh "ssh -o StrictHostKeyChecking=no ec2-user@18.195.253.19 ${shellCmd}"
+                            sh "scp server-cmds.sh ${ec2Instance}:/home/ec2-user"
+                            sh "scp docker-compose.yaml ${ec2Instance}:/home/ec2-user"
+                            sh "ssh -o StrictHostKeyChecking=no ${ec2Instance} ${shellCmd}"
                         }
                     }
                 }
