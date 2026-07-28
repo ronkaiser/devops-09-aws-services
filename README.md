@@ -10,7 +10,7 @@
 - Use IAM identities, groups, roles, and policies to control access
 - Understand VPCs, subnets, CIDR blocks, internet gateways, network ACLs, and security groups
 - Create an EC2 instance and deploy a Docker image from a private registry
-- Extend the Module 8 Jenkins pipeline to deploy automatically to EC2 over SSH
+- Configure a Jenkins pipeline to deploy automatically to EC2 over SSH
 - Replace remote inline commands with Docker Compose and a deployment shell script
 - Build, tag, authenticate, and push a Docker image to Amazon ECR
 - Install and configure the AWS CLI and use it to inspect and create resources
@@ -21,7 +21,7 @@
 
 ## Description
 
-This repository contains the application code and learning artifacts for Module 9 of the DevOps Bootcamp. It builds on the Jenkins CI pipeline from Module 8 and adds the continuous delivery step: Jenkins connects to an Amazon EC2 instance, transfers deployment files, and starts the new application version with Docker Compose.
+This repository contains the application code and learning artifacts for Module 9 of the DevOps Bootcamp. It demonstrates a complete CI/CD workflow in which Jenkins builds and publishes the application, connects to an Amazon EC2 instance, transfers deployment files, and starts the new application version with Docker Compose.
 
 The course progression is preserved in separate branches:
 
@@ -231,7 +231,7 @@ flowchart LR
     Jenkins -->|Commit version bump| GitHub
 ```
 
-This combines the CI work from Module 8 with the new AWS CD stage.
+This pipeline combines application build, container publishing, and automated deployment to AWS.
 
 ### 5. Interact with AWS through the CLI
 
@@ -316,7 +316,7 @@ The ECR repository and login command must use the same Region. The IAM identity 
 
 ### Jenkins
 
-- Jenkins server and agent from Module 8
+- Jenkins server and agent
 - Docker available to the Jenkins agent
 - Maven configured in **Global Tool Configuration** with the name `Maven`
 - **SSH Agent** plugin
